@@ -14,6 +14,7 @@ const allSources = {
     circleftp: require('./sources/circleftp'),
     iccftp: require('./sources/iccftp'),
     cineplexbd: require('./sources/cineplexbd'),
+    ctgmovies: require('./sources/ctgmovies'),
 };
 
 function getEnabledSources() {

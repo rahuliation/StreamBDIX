@@ -19,7 +19,8 @@ const SOURCES = {
     circleftp: { name: 'CircleFTP', urls: ['http://new.circleftp.net'] },
     iccftp: { name: 'ICC FTP', urls: ['http://10.16.100.244'] },
     cineplexbd: { name: 'CineplexBD', urls: ['http://cineplexbd.net/search_ajax.php?q=test&limit=1'] },
-    ctgmovies: { name: 'CTGMovies', urls: ['https://ctgmovies.com', 'https://cockpit.ctgmovies.com'] }
+    ctgmovies: { name: 'CTGMovies', urls: ['https://ctgmovies.com', 'https://cockpit.ctgmovies.com'] },
+    infobase: { name: 'InfoBase', urls: ['http://103.225.94.27/mediaserver/', 'http://103.225.94.27/Infobase/'] }
 };
 
 const dataDir = () => process.env.DATA_DIR || path.join(process.env.HOME || process.env.USERPROFILE, '.streambdix');

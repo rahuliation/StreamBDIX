@@ -15,6 +15,7 @@ const allSources = {
     iccftp: require('./sources/iccftp'),
     cineplexbd: require('./sources/cineplexbd'),
     ctgmovies: require('./sources/ctgmovies'),
+    infobase: require('./sources/infobase'),
 };
 
 function getEnabledSources() {

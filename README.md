@@ -31,6 +31,9 @@ npx streambdix
 - [FTPBD](https://ftpbd.net)
 - [CircleFTP](http://new.circleftp.net)
 - [ICC FTP](http://10.16.100.244)
+- [CineplexBD](http://cineplexbd.net)
+- [CTGMovies](https://ctgmovies.com)
+- [InfoBase](http://103.225.94.27/mediaserver/)
 
 ---
 

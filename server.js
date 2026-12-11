@@ -123,13 +123,15 @@ builder.defineStreamHandler(async ({ type, id }) => {
     if (prefixSource && typeof prefixSource.getStreamsByTitleId === 'function') {
         const parts = id.split(':');
         const titleId = parts[1];
-        const season = type === 'series' ? (parseInt(parts[2], 10) || 1) : undefined;
-        const episode = type === 'series' ? (parseInt(parts[3], 10) || 1) : undefined;
+        const parsedSeason = parseInt(parts[2], 10);
+        const parsedEpisode = parseInt(parts[3], 10);
+        const season = type === 'series' ? (Number.isNaN(parsedSeason) ? 1 : parsedSeason) : undefined;
+        const episode = type === 'series' ? (Number.isNaN(parsedEpisode) ? 1 : parsedEpisode) : undefined;
 
         if (!titleId) return { streams: [] };
 
         const titleDetail = typeof prefixSource.getTitleDetails === 'function'
-            ? await prefixSource.getTitleDetails(titleId).catch(() => null)
+            ? await prefixSource.getTitleDetails(titleId, type).catch(() => null)
             : null;
         const streamPromises = [];
 

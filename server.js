@@ -18,12 +18,35 @@ const allSources = {
     infobase: require('./sources/infobase'),
 };
 
-function getEnabledSources() {
+function getEnabledSourceEntries() {
+    if (!process.env.STREAMBDIX_SOURCES) {
+        return Object.entries(allSources);
+    }
     try {
-        const enabled = JSON.parse(process.env.STREAMBDIX_SOURCES || '[]');
-        return enabled.map(key => allSources[key]).filter(Boolean);
+        const enabled = JSON.parse(process.env.STREAMBDIX_SOURCES);
+        if (!Array.isArray(enabled)) return Object.entries(allSources);
+        return enabled.filter(key => allSources[key]).map(key => [key, allSources[key]]);
     } catch {
-        return Object.values(allSources);
+        return Object.entries(allSources);
+    }
+}
+
+function getEnabledSources() {
+    return getEnabledSourceEntries().map(([, source]) => source);
+}
+
+function isSourceEnabled(key) {
+    return getEnabledSourceEntries().some(([k]) => k === key);
+}
+
+function isCatalogEnabledFor(key) {
+    if (!process.env.STREAMBDIX_CATALOG_SOURCES) return true;
+    try {
+        const list = JSON.parse(process.env.STREAMBDIX_CATALOG_SOURCES);
+        if (!Array.isArray(list)) return true;
+        return list.includes(key);
+    } catch {
+        return true;
     }
 }
 
@@ -69,7 +92,71 @@ async function getMetaFromCinemeta(type, imdbId) {
     }
 }
 
+builder.defineCatalogHandler(async ({ type, id, extra }) => {
+    const sourceKey = id.split('-')[0];
+    const source = allSources[sourceKey];
+    if (!source || typeof source.getCatalog !== 'function') return { metas: [] };
+    if (!isSourceEnabled(sourceKey) || !isCatalogEnabledFor(sourceKey)) return { metas: [] };
+
+    const metas = await source.getCatalog(type, id, extra).catch(() => []);
+    return { metas };
+});
+
+builder.defineMetaHandler(async ({ type, id }) => {
+    const sepIdx = id.indexOf(':');
+    if (sepIdx === -1) return { meta: null };
+
+    const sourceKey = id.slice(0, sepIdx);
+    const titleId = id.slice(sepIdx + 1);
+    const source = allSources[sourceKey];
+    if (!source || typeof source.getMeta !== 'function' || !titleId) return { meta: null };
+
+    const meta = await source.getMeta(type, titleId).catch(() => null);
+    return { meta };
+});
+
 builder.defineStreamHandler(async ({ type, id }) => {
+    const sepIdx = id.indexOf(':');
+    const prefixKey = sepIdx !== -1 ? id.slice(0, sepIdx) : null;
+    const prefixSource = prefixKey && allSources[prefixKey];
+
+    if (prefixSource && typeof prefixSource.getStreamsByTitleId === 'function') {
+        const parts = id.split(':');
+        const titleId = parts[1];
+        const season = type === 'series' ? (parseInt(parts[2], 10) || 1) : undefined;
+        const episode = type === 'series' ? (parseInt(parts[3], 10) || 1) : undefined;
+
+        if (!titleId) return { streams: [] };
+
+        const titleDetail = typeof prefixSource.getTitleDetails === 'function'
+            ? await prefixSource.getTitleDetails(titleId).catch(() => null)
+            : null;
+        const streamPromises = [];
+
+        if (isSourceEnabled(prefixKey)) {
+            streamPromises.push(
+                prefixSource.getStreamsByTitleId(type, titleId, season, episode).catch(() => [])
+            );
+        }
+
+        if (titleDetail?.title) {
+            const meta = { name: titleDetail.title, year: titleDetail.year };
+            const otherSources = getEnabledSourceEntries()
+                .filter(([key, source]) => key !== prefixKey && source.types.includes(type))
+                .map(([, source]) => source);
+
+            for (const source of otherSources) {
+                streamPromises.push(
+                    source.getStreams(type, meta, season, episode).catch(() => [])
+                );
+            }
+        }
+
+        const results = await Promise.all(streamPromises);
+        const streams = sortStreams(results.flat());
+        return { streams };
+    }
+
     let imdbId, season, episode;
 
     if (type === 'series') {

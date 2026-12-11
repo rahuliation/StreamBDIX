@@ -118,12 +118,27 @@ async function checkSources() {
     return results;
 }
 
-const cfg = getConfig();
-process.env.STREAMBDIX_SOURCES = JSON.stringify(cfg.sources);
-updateTunnel();
-
 const addonInterface = require('./server');
 const router = getRouter(addonInterface);
+
+const CATALOG_CAPABLE_SOURCES = [...new Set(
+    (addonInterface.manifest.catalogs || [])
+        .map(c => c.id.split('-')[0])
+        .filter(k => SOURCES[k])
+)];
+
+function getCatalogSources(cfg) {
+    if (Array.isArray(cfg.catalogSources)) {
+        return cfg.catalogSources.filter(s => CATALOG_CAPABLE_SOURCES.includes(s));
+    }
+    if (cfg.catalogEnabled === false) return [];
+    return [...CATALOG_CAPABLE_SOURCES];
+}
+
+const cfg = getConfig();
+process.env.STREAMBDIX_SOURCES = JSON.stringify(cfg.sources);
+process.env.STREAMBDIX_CATALOG_SOURCES = JSON.stringify(getCatalogSources(cfg));
+updateTunnel();
 
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
@@ -146,6 +161,8 @@ const server = http.createServer((req, res) => {
         res.end(JSON.stringify({
             sources: cfg.sources,
             forcedSources: cfg.forcedSources || [],
+            catalogSources: getCatalogSources(cfg),
+            catalogCapableSources: CATALOG_CAPABLE_SOURCES,
             tunnelEnabled: cfg.tunnelEnabled || false,
             hasToken: !!getToken(),
             tunnelActive: !!tunnelProcess,
@@ -169,6 +186,12 @@ const server = http.createServer((req, res) => {
 
                 if (data.forcedSources && Array.isArray(data.forcedSources)) {
                     cfg.forcedSources = data.forcedSources.filter(s => SOURCES[s]);
+                }
+
+                if (Array.isArray(data.catalogSources)) {
+                    cfg.catalogSources = data.catalogSources.filter(s => CATALOG_CAPABLE_SOURCES.includes(s));
+                    delete cfg.catalogEnabled;
+                    process.env.STREAMBDIX_CATALOG_SOURCES = JSON.stringify(cfg.catalogSources);
                 }
 
                 if (typeof data.tunnelEnabled === 'boolean' && isLocal()) {
@@ -267,7 +290,48 @@ const server = http.createServer((req, res) => {
         return;
     }
 
-    if (url.pathname === '/manifest.json' || url.pathname.startsWith('/stream/') || url.pathname.startsWith('/catalog/') || url.pathname.startsWith('/meta/')) {
+    if (url.pathname === '/manifest.json') {
+        const currentCfg = getConfig();
+        const enabledStreams = Array.isArray(currentCfg.sources) ? currentCfg.sources : Object.keys(SOURCES);
+        const activeCatalogSources = getCatalogSources(currentCfg).filter(s => enabledStreams.includes(s));
+        const filteredCatalogs = (addonInterface.manifest.catalogs || []).filter(c =>
+            activeCatalogSources.includes(c.id.split('-')[0])
+        );
+
+        let manifest;
+        if (filteredCatalogs.length === 0) {
+            manifest = {
+                ...addonInterface.manifest,
+                resources: ['stream'],
+                catalogs: [],
+                idPrefixes: ['tt']
+            };
+        } else {
+            const activePrefixes = activeCatalogSources.map(s => `${s}:`);
+            manifest = {
+                ...addonInterface.manifest,
+                resources: [
+                    'catalog',
+                    {
+                        name: 'meta',
+                        types: ['movie', 'series'],
+                        idPrefixes: activePrefixes
+                    },
+                    {
+                        name: 'stream',
+                        types: ['movie', 'series'],
+                        idPrefixes: ['tt', ...activePrefixes]
+                    }
+                ],
+                catalogs: filteredCatalogs
+            };
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(manifest));
+        return;
+    }
+
+    if (url.pathname.startsWith('/stream/') || url.pathname.startsWith('/catalog/') || url.pathname.startsWith('/meta/')) {
         router(req, res, () => { res.writeHead(404); res.end(); });
         return;
     }

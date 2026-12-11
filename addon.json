@@ -1,18 +1,324 @@
 {
   "id": "com.streambdix",
   "name": "StreamBDIX",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "description": "Stream from BDIX sites on Stremio",
   "resources": [
-    "stream"
+    "catalog",
+    {
+      "name": "meta",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "dflixlive:",
+        "circleftp:"
+      ]
+    },
+    {
+      "name": "stream",
+      "types": [
+        "movie",
+        "series"
+      ],
+      "idPrefixes": [
+        "tt",
+        "dflixlive:",
+        "circleftp:"
+      ]
+    }
   ],
   "types": [
     "movie",
     "series"
   ],
-  "catalogs": [],
-  "idPrefixes": [
-    "tt"
+  "catalogs": [
+    {
+      "type": "movie",
+      "id": "dflixlive-recent-movies",
+      "name": "DFLIX.LIVE Recently Added",
+      "extra": [
+        {
+          "name": "genre",
+          "isRequired": false,
+          "options": [
+            "English",
+            "Hindi",
+            "Bengali",
+            "Tamil",
+            "Telugu",
+            "Malayalam",
+            "Kannada",
+            "Korean",
+            "Japanese",
+            "Chinese",
+            "Turkish",
+            "French",
+            "Spanish",
+            "Italian"
+          ]
+        },
+        { "name": "skip", "isRequired": false },
+        { "name": "search", "isRequired": false }
+      ]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-recent-series",
+      "name": "DFLIX.LIVE Recently Added",
+      "extra": [
+        {
+          "name": "genre",
+          "isRequired": false,
+          "options": [
+            "English",
+            "Hindi",
+            "Bengali",
+            "Tamil",
+            "Telugu",
+            "Malayalam",
+            "Korean",
+            "Japanese",
+            "Chinese",
+            "Turkish",
+            "Spanish",
+            "French"
+          ]
+        },
+        { "name": "skip", "isRequired": false },
+        { "name": "search", "isRequired": false }
+      ]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-en",
+      "name": "DFLIX.LIVE English",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-en",
+      "name": "DFLIX.LIVE English",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-hi",
+      "name": "DFLIX.LIVE Hindi",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-hi",
+      "name": "DFLIX.LIVE Hindi",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-bn",
+      "name": "DFLIX.LIVE Bengali",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-bn",
+      "name": "DFLIX.LIVE Bengali",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-ta",
+      "name": "DFLIX.LIVE Tamil",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-ta",
+      "name": "DFLIX.LIVE Tamil",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-te",
+      "name": "DFLIX.LIVE Telugu",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-te",
+      "name": "DFLIX.LIVE Telugu",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-ml",
+      "name": "DFLIX.LIVE Malayalam",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-ml",
+      "name": "DFLIX.LIVE Malayalam",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-ko",
+      "name": "DFLIX.LIVE Korean",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-ko",
+      "name": "DFLIX.LIVE Korean",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-ja",
+      "name": "DFLIX.LIVE Japanese",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-ja",
+      "name": "DFLIX.LIVE Japanese",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-zh",
+      "name": "DFLIX.LIVE Chinese",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-zh",
+      "name": "DFLIX.LIVE Chinese",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-tr",
+      "name": "DFLIX.LIVE Turkish",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-tr",
+      "name": "DFLIX.LIVE Turkish",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "dflixlive-movies-anime",
+      "name": "DFLIX.LIVE Anime",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "dflixlive-series-anime",
+      "name": "DFLIX.LIVE Anime",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-en",
+      "name": "CircleFTP English",
+      "extra": [
+        {
+          "name": "genre",
+          "isRequired": false,
+          "options": [
+            "English Movies",
+            "Hindi Movies",
+            "Hindi Dubbed",
+            "South Indian",
+            "South Indian Dubbed",
+            "Foreign Movies",
+            "Animation",
+            "Animation Dubbed"
+          ]
+        },
+        { "name": "skip", "isRequired": false },
+        { "name": "search", "isRequired": false }
+      ]
+    },
+    {
+      "type": "series",
+      "id": "circleftp-series-en",
+      "name": "CircleFTP English & Foreign",
+      "extra": [
+        {
+          "name": "genre",
+          "isRequired": false,
+          "options": [
+            "English & Foreign",
+            "Hindi Serials",
+            "Dubbed Shows",
+            "Indian TV Shows",
+            "Anime Series"
+          ]
+        },
+        { "name": "skip", "isRequired": false },
+        { "name": "search", "isRequired": false }
+      ]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-hi",
+      "name": "CircleFTP Hindi",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "circleftp-series-hi",
+      "name": "CircleFTP Hindi",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-dubbed",
+      "name": "CircleFTP Hindi Dubbed",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "circleftp-series-dubbed",
+      "name": "CircleFTP Dubbed",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-south",
+      "name": "CircleFTP South Indian",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-south-dubbed",
+      "name": "CircleFTP South Indian Dubbed",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-foreign",
+      "name": "CircleFTP Foreign",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "movie",
+      "id": "circleftp-movies-animation",
+      "name": "CircleFTP Animation",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    },
+    {
+      "type": "series",
+      "id": "circleftp-series-anime",
+      "name": "CircleFTP Anime",
+      "extra": [{ "name": "skip", "isRequired": false }]
+    }
   ],
   "behaviorHints": {
     "adult": false,

@@ -179,6 +179,22 @@
             background: #1ea34d
         }
 
+        .src-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0
+        }
+
+        .src-btn.cat-on {
+            background: #3b82f6;
+            color: #fff
+        }
+
+        .src-btn.cat-on:hover {
+            background: #2563eb
+        }
+
         .src.unreachable {
             opacity: .5;
             order: 1
@@ -569,6 +585,8 @@
         };
         let enabled = [];
         let forcedSources = [];
+        let catalogSources = [];
+        let catalogCapableSources = [];
         let devMode = false;
         let tunnelEnabled = false;
         let hasToken = false;
@@ -597,6 +615,8 @@
                 const d = await r.json();
                 enabled = d.sources || Object.keys(SOURCES);
                 forcedSources = d.forcedSources || [];
+                catalogSources = Array.isArray(d.catalogSources) ? d.catalogSources : [];
+                catalogCapableSources = Array.isArray(d.catalogCapableSources) ? d.catalogCapableSources : [];
                 tunnelEnabled = d.tunnelEnabled || false;
                 hasToken = d.hasToken || false;
                 tunnelActive = d.tunnelActive || false;
@@ -608,7 +628,7 @@
         }
 
         async function saveConfig() {
-            try { await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sources: enabled, forcedSources, tunnelEnabled }) }) } catch { }
+            try { await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sources: enabled, forcedSources, catalogSources, tunnelEnabled }) }) } catch { }
             await loadConfig();
             updateUI();
         }
@@ -621,7 +641,10 @@
 <div class="dot chk" id="dot-${k}"></div>
 <div class="info"><div class="name">${v.name}</div><div class="stat" id="stat-${k}">checking...</div></div>
 </div>
+<div class="src-actions">
+${catalogCapableSources.includes(k) ? `<button class="src-btn" id="cat-${k}" onclick="event.stopPropagation(); toggleCatalogSource('${k}')">Catalog</button>` : ''}
 <button class="src-btn" id="btn-${k}" onclick="event.stopPropagation(); toggle('${k}')">Disabled</button>
+</div>
 </div>`).join('');
             updateUI();
         }
@@ -660,6 +683,27 @@
                 btn.classList.add('on');
                 btn.textContent = 'Enabled';
                 toast(SOURCES[k].name + ' enabled');
+            }
+            saveConfig();
+        }
+
+        function toggleCatalogSource(k) {
+            const btn = document.getElementById('cat-' + k);
+            const isOn = catalogSources.includes(k);
+            if (isOn) {
+                catalogSources = catalogSources.filter(x => x !== k);
+                if (btn) {
+                    btn.classList.remove('cat-on');
+                    btn.textContent = 'Catalog: OFF';
+                }
+                toast(SOURCES[k].name + ' catalog disabled');
+            } else {
+                catalogSources.push(k);
+                if (btn) {
+                    btn.classList.add('cat-on');
+                    btn.textContent = 'Catalog: ON';
+                }
+                toast(SOURCES[k].name + ' catalog enabled');
             }
             saveConfig();
         }
@@ -810,6 +854,7 @@
                 const dot = document.getElementById('dot-' + k);
                 const stat = document.getElementById('stat-' + k);
                 const btn = document.getElementById('btn-' + k);
+                const catBtn = document.getElementById('cat-' + k);
                 const src = document.getElementById('src-' + k);
 
                 const isReachable = v.reachable && v.ping <= 999;
@@ -830,6 +875,12 @@
                     const isEnabled = enabled.includes(k);
                     btn.classList.toggle('on', isEnabled || isForced);
                     btn.textContent = isForced ? 'Forced' : (isEnabled ? 'Enabled' : 'Disabled');
+                    if (catBtn) {
+                        catBtn.classList.add('show');
+                        const isCatOn = catalogSources.includes(k);
+                        catBtn.classList.toggle('cat-on', isCatOn);
+                        catBtn.textContent = isCatOn ? 'Catalog: ON' : 'Catalog: OFF';
+                    }
                     src.classList.add('reachable');
                     src.classList.remove('unreachable');
                 } else {
@@ -839,6 +890,7 @@
                     src.classList.add('unreachable');
                     src.classList.remove('reachable');
                     btn.classList.remove('show');
+                    if (catBtn) catBtn.classList.remove('show');
 
                     if (enabled.includes(k)) {
                         enabled = enabled.filter(x => x !== k);
